@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "title": "Counterexamples and cube-root bounds for edge coloring with announced absences",
+    "resource_type": {
+      "id": "publication-preprint"
+    },
+    "publication_date": "2026-12-09",
+    "version": "1.0.0",
+    "publisher": "Zenodo",
+    "creators": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "given_name": "Peiwei",
+          "family_name": "Wu",
+          "name": "Wu, Peiwei",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0008-3096-1669"
+            }
+          ]
+        },
+        "affiliations": []
+      },
+      {
+        "person_or_org": {
+          "type": "personal",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "name": "Peng, Qian",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": []
+      }
+    ],
+    "contributors": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "name": "Peng, Qian",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": [],
+        "role": {
+          "id": "contactperson"
+        }
+      }
+    ],
+    "description": "For every positive integer s, copies of a subdivided complete bipartite graph sharing a hub give a simple graph with a prescribed s-absence assignment requiring exactly Δ + 2s + 1 colors. Its chromatic index is Δ + 1. A count of legal transfers gives degree and density bounds on loopless multigraphs. Ranked exchanges on independent sets yield an upper bound of χ′ + rs + 2s − 1 on r-colorable multigraphs and can be implemented by old-color kicks from every conflict-erased seed. A random vertex partition combines the independent-set bound on crossing edges with a square-root bound within parts. For fixed s this gives Δ + O_s((Δ log(Δ + 2))^(1/3)) colors on simple graphs. For one or two absences finite trees can require arbitrarily many distinct mutable colors to discharge one excess blank.",
+    "additional_descriptions": [
+      {
+        "type": {
+          "id": "other"
+        },
+        "description": "Correspondence to Qian Peng (qianpeng@student.unimelb.edu.au)."
+      }
+    ],
+    "subjects": [
+      {
+        "subject": "Edge coloring"
+      },
+      {
+        "subject": "Forbidden colors"
+      },
+      {
+        "subject": "Multigraphs"
+      },
+      {
+        "subject": "List edge coloring"
+      },
+      {
+        "subject": "Tournament scheduling"
+      }
+    ],
+    "languages": [
+      {
+        "id": "eng"
+      }
+    ],
+    "rights": [
+      {
+        "id": "cc-by-4.0"
+      },
+      {
+        "id": "mit"
+      }
+    ]
+  }
+}

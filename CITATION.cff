@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "Please use the preferred citation below to cite the paper accompanying this verification suite."
+type: software
+title: "Counterexamples and cube-root bounds for edge coloring with announced absences"
+version: "1.0.0"
+date-released: "2026-12-09"
+authors:
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - given-names: Qian
+    family-names: Peng
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: qianpeng@student.unimelb.edu.au
+contact:
+  - given-names: Qian
+    family-names: Peng
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: qianpeng@student.unimelb.edu.au
+license: MIT
+keywords:
+  - edge coloring
+  - forbidden colors
+  - multigraphs
+  - list edge coloring
+  - tournament scheduling
+preferred-citation:
+  type: unpublished
+  title: "Counterexamples and cube-root bounds for edge coloring with announced absences"
+  authors:
+    - given-names: Peiwei
+      family-names: Wu
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - given-names: Qian
+      family-names: Peng
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+      email: qianpeng@student.unimelb.edu.au
+  contact:
+    - given-names: Qian
+      family-names: Peng
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+      email: qianpeng@student.unimelb.edu.au
+  year: 2026
+  date-released: "2026-12-09"
+  version: "1.0.0"
+  license: CC-BY-4.0

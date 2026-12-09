@@ -1,0 +1,583 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[textwidth=6.15in,textheight=9.04in,centering,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,needspace,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Counterexamples and cube-root bounds for edge coloring with announced absences},
+ pdfauthor={Peiwei Wu and Qian Peng},pdfsubject={The s-avoiding chromatic index of loopless multigraphs},
+ pdfkeywords={edge coloring, forbidden colors, multigraph, tournament scheduling}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\chi'}
+\newcommand{\avo}{\chi^s}
+\newcommand{\listind}{\chi'_{\ell}}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textit{#1.}\enspace}
+\newcommand{\orcid}[1]{\href{https://orcid.org/#1}{\textsc{orcid} #1}}
+\definecolor{slate}{RGB}{42,65,77}
+\definecolor{jade}{RGB}{26,104,95}
+\definecolor{rust}{RGB}{158,68,41}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\title{Counterexamples and cube-root bounds\\for edge coloring with announced absences}
+\author{Peiwei Wu\\[-2pt]{\scriptsize\orcid{0009-0008-3096-1669}}
+ \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.}\\[-2pt]
+ {\scriptsize\orcid{0009-0009-2486-2485}}}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+If each vertex forbids at most \(s\) colors, how many named colors suffice for a proper edge coloring? For every \(s\ge1\) we construct a simple graph and a forbidden assignment requiring exactly \(\Delta+2s+1\) colors. This disproves Schauz's conjectured value \(\Delta+2s\). For fixed \(s\), every simple graph admits an avoiding coloring with \(\Delta+O_s((\Delta\log(\Delta+2))^{1/3})\) colors. We obtain this estimate by partitioning the vertices and treating the crossing and internal edges separately. On an \(r\)-colorable multigraph we give a bound of \(\chi'+rs+2s-1\) and implement the construction by legal moves from any conflict-erased seed. An incidence count gives further bounds in terms of degree and density. Finally, for one or two absences, we construct trees on which discharging a single excess blank requires arbitrarily many distinct colors, even when blank edges may be reassigned freely.
+\end{abstract}
+
+\Needspace{7\baselineskip}
+\section{Named palettes and the two baselines}\label{sec:intro}
+
+A tournament round is a matching. When a player announces an absence, every game involving that player loses the same round. Several groups of games can each need an exceptional round at one common player. This is the obstruction behind our lower bound.
+
+Graphs are finite and loopless, with parallel edges distinguished. Write \(\Delta,\mu,\ind\) for maximum degree, maximum multiplicity and chromatic index. An \emph{absence assignment} gives a finite set \(F(v)\) of positive integers at each vertex. Let \(\ind_F(G)\) be the least \(q\) admitting a proper edge coloring from \([q]=\{1,\ldots,q\}\) that avoids \(F(u)\cup F(v)\) on each edge \(uv\). For \(s\ge1\) put
+\[
+                 \avo(G)=\max_{\abs{F(v)}\le s}\ind_F(G).
+\]
+Relabeling the palette and bans together preserves feasibility. Names outside the palette are irrelevant. We assume \(G\) has an edge, since an edgeless graph needs no colors.
+
+The two benchmarks are \(\Delta\) and \(\ind\). Disjoint \(s\)-sets at a vertex of maximum degree and at all its neighbors force \(\avo\ge\Delta+2s\). Deleting the endpoint bans from each edge list gives \(\avo\le\listind+2s\), where \(\listind\) is the list chromatic index. Thus Galvin's theorem gives equality with \(\Delta+2s\) on bipartite multigraphs \cite{Galvin,Schauz}. Three vertices with \(h\) parallel edges on each side of a triangle already have \(\ind=3h\) and \(\Delta=2h\).
+
+\Needspace{5\baselineskip}
+Schauz \cite[Conjecture 2.1]{Schauz} proposed \(\chi^t(G)=\Delta(G)+2t\) for every simple graph with an edge and every positive integer \(t\). His Theorem 2.2 applies the list bound of Borodin, Kostochka and Woodall \cite{BKW} to give \(\chi^t(G)\le\lfloor3\Delta/2\rfloor+2t\) on multigraphs. Hind \cite{Hind} had exhibited a proper vertex coloring from a \((\Delta+2)\)-palette that cannot be extended to a total coloring from that palette. Putting the prescribed vertex color at each endpoint therefore gave an obstruction to the conjectured equality for \(s=1\) before its formulation. Section~\ref{sec:hub} gives an all-\(s\) obstruction, its exact cost for the prescribed data, and a version with a single forbidden name at the hub.
+
+For one absence Peng and Wu \cite{PW} proved \(\chi^1\le\ind+5\) on loopless multigraphs. Their proof uses one color per discharge and controls repeated labels at the receiving vertex. They also constructed one-color obstructions at incoming caps two and three. For multiple absences, a single erased edge can carry two labels, and different required repairs can compete for the same edge. Our upper bounds use either a count over all legal continuations (Section~\ref{sec:live}) or an ordered set of color exchanges in an independent class (Section~\ref{sec:sweeps}).
+
+For simple graphs the estimate of Molloy and Reed \cite{MR} gives \(\listind\le\Delta+O(\sqrt{\Delta}\log^4\Delta)\). For fixed \(s\ge2\), Section~\ref{sec:partition} improves this list-based exponent from \(1/2\) to \(1/3\), up to logarithmic factors, for endpoint absences. The same argument accommodates bounded edge multiplicities. Sections~\ref{sec:tree} and~\ref{sec:other} give lower bounds on the moves available to local repair procedures.
+
+Three universal questions remain open for loopless multigraphs. Does \(\avo\le\ind+2s\) always hold? Is there any bound \(\avo\le\ind+O(s)\), or even \(\chi^2\le\ind+C\) with an absolute \(C\)? For one absence, does \(\chi^1\le\ind+4\) hold? The lower construction has \(\ind=\Delta+1\), so its exact prescribed cost is compatible with the first inequality.
+
+\Needspace{7\baselineskip}
+\section{A matching deficit at a common hub}\label{sec:hub}
+
+Subdividing a single edge of \(K_{d,d}\) produces \(d^2+1\) games on \(2d+1\) players. A round schedules at most \(d\) of them. If just \(d\) ordinary rounds are available, each copy must use a special round for a game at the subdivision vertex. Identifying these vertices makes the demands add.
+
+\begin{theorem}\label{thm:hub}
+For every \(s\ge1\) there is a simple graph \(G_s\) of order \(4s^2+8s+5\) and maximum degree \(d=2s+2\), with an \(s\)-absence assignment \(F\), such that
+\[
+              \ind(G_s)=d+1,\qquad
+              \ind_F(G_s)=d+2s+1=\ind(G_s)+2s .
+\]
+In particular \(\chi^s(G_s)\ge d+2s+1\). There is also such an assignment on a simple graph of maximum degree \(4s+2\) with just one absence at the common hub.
+\end{theorem}
+
+\begin{proof}
+Take \(t\) copies of \(K_{d,d}\), \(d=2t\). In each copy replace \(x_0y_0\) by \(x_0zy_0\), using the same new vertex \(z\) in all copies. There are \(2dt+1\) vertices, all of degree \(d\). In the first \(d+2s\) names take disjoint sets \(S,T\) of size \(s\), with the other names \(o_0,\ldots,o_{d-1}\). Put \(S\) on every left vertex and \(T\) on every right vertex.
+
+Each internal edge must use an ordinary name. Since the matching number of a block is at most \(d\), some spoke in each block must use \(S\cup T\). All these spokes meet \(z\). For \(t=s+1\), put \(F(z)=S\), leaving \(s<t\) special names there. For \(t=2s+1\), put \(F(z)=\{o_{d-1}\}\), leaving \(2s<t\). This proves infeasibility in the smaller palette. The same matching count without any bans gives \(\ind\ge d+1\), and Vizing's theorem gives equality \cite{Vizing}.
+
+Add one name \(\beta\). Index blocks by \(j=0,\ldots,t-1\). Color \(x_i y_l\) in block \(j\) with \(o_{i+l+j\bmod d}\) before deleting \(x_0y_0\). Its removal frees \(o_j\) at both ends. Assign each block a distinct member of \(((S\cup T)\setminus F(z))\cup\{\beta\}\), a set of size \(t\). Use this member on a spoke whose outer endpoint permits it and use \(o_j\) on the other spoke. The assigned names are distinct at \(z\), and \(j< t\le d-1\) avoids its possible ordinary ban. This gives the claimed optimum.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.66cm,line cap=round,
+ leftpoint/.style={rectangle,draw=jade,fill=jade!19,inner sep=2.4pt},
+ rightpoint/.style={circle,draw=rust,fill=rust!19,inner sep=2.6pt}]
+\coordinate (hub) at (0,2);
+\foreach \b/\a/\d in {L/-4.2/-2.3,R/2.3/4.2}{
+  \foreach \i in {0,...,3}{
+    \coordinate (x\b\i) at (\a,-\i);
+    \coordinate (y\b\i) at (\d,-\i);
+  }
+  \foreach \i in {0,...,3}{\foreach \j in {0,...,3}{
+    \ifnum\numexpr\i+\j>0 \draw[slate!57,line width=.48pt] (x\b\i)--(y\b\j);\fi
+  }}
+  \foreach \i in {0,...,3}{\node[leftpoint] at (x\b\i) {};
+                             \node[rightpoint] at (y\b\i) {};}
+  \node[below=5pt,text=jade] at (x\b3) {\small\(S\)};
+  \node[below=5pt,text=rust] at (y\b3) {\small\(T\)};
+}
+\foreach \point in {xL0,yL0,xR0,yR0}
+  \draw[slate,line width=.9pt,shorten >=3pt] (hub)--(\point);
+\node[circle,fill=slate,inner sep=3pt,label=above:{\small\(z\)}] at (hub) {};
+\end{tikzpicture}
+\caption{The first family at \(s=1\). Each copy of \(K_{4,4}\) lacks its top horizontal edge. The two copies each need a special spoke, while the hub permits only the one name in \(T\).}\label{fig:hub}
+\end{figure}
+
+At \(s=1,2\) the first family has respectively \(17,37\) vertices and requires \(7,11\) colors. The second family at \(s=1\) has \(37\) vertices and degree \(6\). Its three singleton labels give a proper vertex coloring, so this instance exhibits the phenomenon of Hind \cite{Hind} with a prescribed eight-color palette.
+
+\lead{Complete graphs of small order}
+Table~\ref{tab:orbits} classifies feasibility up to permutation of color names with the vertices labeled. Enumerating sets of size exactly \(s\) suffices for the upper bound, since smaller sets can be enlarged. Columns of the vertex--color incidence matrix are subsets of the labeled vertices. Their sorted multiset is a complete orbit invariant. Starting with empty columns, choose \(s\) columns for each successive vertex and sort again. For each resulting multiset, branch on an uncolored edge with the fewest remaining allowed names and try them all. This recurrence enumerates all possibilities, and the disjoint-ban lower bound then gives \(\chi^s(K_n)=n-1+2s\) in the six cases. Schauz's Theorem~2.7 already covers all complete graphs when \(s=1\) \cite{Schauz}.
+
+\begin{table}[htbp]\centering
+\caption{Infeasible orbits divided by all orbits with exactly \(s\) bans at each labeled vertex, for \(Q=n-1+2s\).}\label{tab:orbits}
+\begin{tabular}{ccrr@{\qquad\qquad}ccrr}\toprule
+\(n\)&\(s\)&\(Q-1\)&\(Q\)&\(n\)&\(s\)&\(Q-1\)&\(Q\)\\\midrule
+2&1&\(1/2\)&\(0/2\)&2&2&\(1/3\)&\(0/3\)\\
+3&1&\(4/5\)&\(0/5\)&3&2&\(4/15\)&\(0/16\)\\
+4&1&\(11/15\)&\(0/15\)&4&2&\(14/132\)&\(0/138\)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\lead{Vertex lists and independent edge omissions}
+Any proper choice \(f(v)\) from vertex lists gives singleton bans \(\{f(v)\}\) on a common edge palette. Thus \(\ind+5\) common edge names suffice by \cite{PW}, and lists of size \(\Delta+1\) at vertices admit such a choice by greedy coloring. Independent edge omissions behave differently. Fix a cyclic \(d\)-edge coloring of \(K_{d,d}\), \(d\ge2\). For every injection of its \(d\) names into a common palette, take one copy in which each edge forbids precisely the image of its seed name. Every global injection conflicts throughout its own copy, although cyclically shifting the images within each copy colors it legally. A connected example results by replacing the same seed edge in every copy by a cyclic reconnection between successive copies, leaving these new edges unrestricted. Each affected copy still has a vertex with \(d\) conflicts under its indexed injection.
+
+With at most \(h\) independent omissions per edge, \(\listind+h\) common names suffice, giving the sharp bound \(\Delta+h\) on bipartite graphs by uniform deletions on a star. Preassigned vertex colors delete at most two further names per edge. Even a single edge may exclude an entire palette if one only limits how many incident edges exclude each particular color. Conversely, omitting the same color once per edge on a star makes its incidence frequency arbitrarily large. For unrestricted lists the list total chromatic number satisfies \(\listind\le\chi''_\ell\le\listind+2\). Give vertices disjoint private lists for the lower bound and color vertices first for the upper bound. These observations locate precisely where endpoint restrictions enter the arguments below.
+
+
+
+\Needspace{7\baselineskip}
+\section{Discharging blanks with old colors}\label{sec:live}
+
+Split a named palette into a set \(P\) of \(q\) old colors and a disjoint reserve \(R\). A \emph{seed} is a full proper edge coloring from \(P\), possibly using forbidden incidences. Erase every conflicting edge and direct it from a forbidding endpoint, breaking ties arbitrarily. In any oriented partial coloring write \(o(v)\) and \(I(v)\) for the outgoing and incoming blank degrees. The tail \emph{owns} the blank. Write \(b(v)=\abs{F(v)\cap R}\). In a seed erasure the owned tags are distinct forbidden old names, so \(o(v)+b(v)\le s\).
+
+A \emph{kick} at a head \(h\) uses a blank \(p\to h\) and an old color \(c\) permitted at both ends and missing at \(h\). Color \(ph\) with \(c\). If \(p\) already sees \(c\) on \(px\), first erase \(px\) and direct it from \(p\) to \(x\). This \emph{transfer} preserves the old colors seen at \(p\). If \(p\) misses \(c\), the move \emph{absorbs} a blank. These moves preserve legality, and ownership at each vertex can only decrease. In any legal state the set \(A_h\) of permitted missing old colors satisfies
+\begin{equation}\label{eq:free}
+ \abs{A_h}=q-d(h)+I(h)+o(h)-\abs{F(h)\cap P}.
+\end{equation}
+For \(k\ge0\) an integer, put \(F_k=\sum_v\pos{I(v)-k}\), where \(x_+=\max(x,0)\).
+
+A choice available at the start of a search may disappear after a transfer. To count possible exits we use the first visit to each head in an actual execution. This makes each offer on an original incoming edge, while still crediting the color released by the arrival. Either a degree budget or a density budget bounds the edges that could receive all these offers.
+
+\begin{theorem}[Live discharge]\label{thm:live}
+Let a legal partial \(q\)-coloring satisfy \(o\le s\). Put \(g=q-\Delta\ge0\) and \(L=k+1+g-2s>0\). From each root of load greater than \(k\), a finite sequence of old-color kicks decreases \(F_k\) by one if either of the following holds.
+\begin{enumerate}
+\item \(k\ge s\) and \(s(\Delta-k)\le kL-s(L-k)_+\).
+\item Every \(X\subseteq V(G)\) spans at most \(a\abs X\) edges, counted with multiplicity, and \(k,L\ge a\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix a root \(r\). Define baseline loads \(J=I-\mathbf1_r\) using the initial state. Follow one extra unit. Until absorption or a transfer to \(J(x)<k\), the current loads are \(J+\mathbf1_h\) for the active head \(h\). Either stopping rule decreases \(F_k\) by one. Suppose no execution can stop. Let \(S\) be the union of all possible active heads over finite executions. Write \(n=\abs S\). All baselines on \(S\) are at least \(k\), and the original incoming arcs there number at least \(kn+1\).
+
+For each \(h\in S\) take a first visit, using a possibly different execution for each \(h\). All original incoming arcs at \(h\) are present, since taking one away would have required an earlier visit to \(h\). Earlier transfers through \(h\) as a pivot preserved its ownership \(o_h\). Its current load is at least \(k+1\). By \eqref{eq:free}, after also excluding the bans of its tail, each original incoming arc offers at least \(L+o_h\) colors.
+
+Let \(U\) be the outside tails of original arcs into \(S\). Each offered pair \((p,c)\), \(p\in U\), certifies a distinct original colored edge from \(p\) into \(S\). Indeed, \(p\) never becomes a head, and its seen set is preserved by transfers. A missing \(c\) would absorb. If its original \(c\)-edge were wholly outside \(S\), its first removal would make an outside endpoint active. It would still be present when \(c\) was offered, again reaching outside \(S\). Distinct pairs specify distinct crossing edges by their outside ends and colors. A pair is counted on at most \(s\) original owned arcs.
+
+For the first condition put \(T_0=\sum_{h\in S}o_h\), and let \(u_h\) count original arcs into \(h\) with tail in \(S\). Then \(\sum u_h\le T_0\le sn\). With \(I_h\) the original loads, the number of external offers is at least
+\[
+ \sum_{h\in S}(I_h-u_h)(L+o_h)
+ \ \ge\ (kn+1-T_0)L+(k-s)T_0.
+\]
+Here \(\sum I_ho_h\ge kT_0\) and \(\sum u_ho_h\le sT_0\). There were at most \((\Delta-k)n-1-T_0\) original colored incidences in \(S\). Comparing the lower count to \(s\) times this upper bound gives
+\[
+       [s(\Delta-k)-kL]n\ \ge\ L+s+(k-L)T_0 .
+\]
+If \(L\le k\) the right side is positive. If \(L>k\) it is at least \(L+s-(L-k)sn\). Both cases contradict the first condition.
+
+For the second condition consider just one original arc for each \(p\in U\). It certifies at least \(L\) original colored edges from \(p\) to \(S\). The graph induced by \(S\cup U\) also contains all original blanks entering \(S\), including its internal arcs. It therefore spans at least \(kn+1+L\abs U>a(n+\abs U)\) edges, a contradiction.
+\end{proof}
+
+\begin{lemma}[Coloring the residual graph]\label{lem:cleanup}
+Suppose \(o(v)+b(v)\le s\) and \(I(v)\le K\). Then \(K+3s-1\) reserve names suffice. More generally, if \(d_{\rm blank}(v)+b(v)\le M\) throughout, \(M+2s-1\) suffice. For \(s=1\), \(M\) names suffice when \(M\ge3\), and two suffice for \(M=2\) on a bipartite residual graph.
+\end{lemma}
+
+\begin{proof}
+In any nonempty edge-subgraph \(J\) of the blanks all vertices have weighted degree \(w(v)=d_J(v)+b(v)\le M\), with \(M=K+s\) in the first assertion. On the nonisolated vertices the incoming degrees sum to the outgoing degrees, at most \(s\) times their number. Some incident vertex \(v\) therefore has \(I_J(v)\le s\), so \(w(v)\le2s\). Delete an edge \(vu\) there and repeat. In reverse order the number of used or forbidden names at its two ends is at most \(w(u)+w(v)-2\le M+2s-2\).
+
+For \(s=1\) the blanks form a pseudoforest. A tree has a unique vertex without an outgoing blank. Color its incident edges with distinct permitted reserves, then extend outwards. Every other vertex owns an edge and has no reserve ban. In a unicyclic component every vertex owns an edge. Color the cycle with two colors when even, including a parallel pair, or three when odd, then extend into the trees. The degree budget supplies all remaining colors.
+\end{proof}
+
+\begin{corollary}\label{cor:sqrt}
+For every nonempty loopless multigraph,
+\begin{equation}\label{eq:sqrt}
+ \avo(G)\le\ind(G)+K+3s-1,\qquad
+ K=\min\{\Delta,\ s+\ceil{\sqrt{s\max(\Delta-s,0)}}\}.
+\end{equation}
+If \(\ind-\Delta\ge\epsilon\Delta\), \(0<\epsilon\le1\), the upper bound improves to \(\ind+4s+\lceil s/\epsilon\rceil-1\) whenever this is smaller. If every vertex set spans at most \(a\) times its order in edges, for an integer \(a\ge1\), then \(\avo\le\ind+a+5s-2\).
+\end{corollary}
+
+\begin{proof}
+Use \(q=\ind\). It suffices to reach the relevant cap from its conflict erasure by iterating Theorem~\ref{thm:live}, since the charge \(o+b\le s\) persists. A cap at least \(\Delta\) is immediate. For \(k\ge2s\) a sufficient inequality for the first condition is
+\[
+             (k-s)(k+g-2s)\ \ge\ s(\Delta-k).
+\]
+Indeed its left side is at most \(kL-s(L-k)_+\), by considering \(L\le k\) and \(L>k\). When \(K<\Delta\) we have \(\Delta>2s\), \(K\ge2s\), and \((K-s)^2\ge s(\Delta-s)\), which gives the displayed inequality already at \(g=0\). For the high-index bound take \(k=s+\lceil s/\epsilon\rceil\). Then \(k\ge2s\) and \((k-s)g\ge s\Delta\). For the density bound use \(k=a+2s-1\), which gives \(L\ge a\). Apply Lemma~\ref{lem:cleanup} in each case.
+\end{proof}
+
+In particular \(\Delta\le s^3\) gives overhead at most \(s^2+4s-1\) in \eqref{eq:sqrt}. At \(g=0\), for \(k\ge2s\), the first test in Theorem~\ref{thm:live} is exactly \(k(k+1-s)\ge s\Delta\). Its right-hand allowance \(kL-s(L-k)_+\) is nondecreasing in \(g\) for \(k\ge s\). Table~\ref{tab:live} gives the first small caps. On simple planar graphs every induced subgraph has at most three times its order in edges. Thus \(s=2\) admits legal discharge to \(I\le6\) and \(\chi^2\le\ind+11\) there, and also on all multigraphs of degree at most \(15\). Arboricity \(a\) implies the density hypothesis by summing over \(a\) forests. For one absence the first two rows give \(\ind+3\) at density at most one or \(\Delta\le4\), and \(\ind+4\) at density at most two or \(\Delta\le9\). For simple planar graphs at \(\Delta\ge12\), \cite[Theorem 9]{BKW} already gives \(\listind=\Delta\) and hence \(\avo\le\Delta+2s\). Here the density argument also supplies kicks starting at the specified partial coloring.
+
+\begin{table}[htbp]\centering
+\caption{Sufficient thresholds from either test for a live discharge, with reserve costs from a conflict-erased seed. The degree columns give the largest \(\Delta\) certified by the first test at the specified slack.}\label{tab:live}
+\begin{tabular}{ccrrrr}\toprule
+\(s\)&\(k\)& \(\Delta\) at \(g=0\)& \(\Delta\) at \(g=1\)&Density \(a\)&Reserves\\\midrule
+1&2&4&6&1&3\\1&3&9&12&2&4\\2&6&15&18&3&11\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Local frequency]\label{prop:freq}
+Suppose that for every \(h\) and old color \(c\), at most \(t\) incident edges of \(h\) have an opposite endpoint forbidding \(c\), counting multiplicity. From a seed erasure, \(k=t+2s\) is reachable. Hence \(\ind_F(G)\le\ind(G)+t+5s-1\) at \(q=\ind\), uniformly over all assignments satisfying the frequency hypothesis.
+\end{proposition}
+
+\begin{proof}
+At an overloaded root choose a permitted missing color \(c\), which exists by \eqref{eq:free}. Search using the initial \(c\)-matching and original incoming blanks. From a head with load at least \(k\) at least \(2s\) incoming arcs have tails permitting \(c\). A new unmatched tail absorbs, and a new matched tail records that pivot and its mate as a pair, with the mate as the next head. Every matched destination permits \(c\). Stop on reaching original load below \(k\). If the search exhausted \(b\) heads it would offer \(2sb\) arcs, hence at least \(2b\) distinct pivots, since each owns at most \(s\) arcs. Only the root and \(b-1\) complete matching pairs have been recorded, comprising \(2b-1\) vertices. A new pivot therefore exists, and its matching partner, when present, is new as well. Replay a successful path in forward order. The vertices in the pairs are distinct, and the previous transfer frees \(c\) at each new head. Iterate and apply Lemma~\ref{lem:cleanup}.
+\end{proof}
+
+
+
+\Needspace{7\baselineskip}
+\section{Ranked sweeps on independent sets}\label{sec:sweeps}
+
+Chetwynd and H\"aggkvist \cite[Lemma 1.1]{CH} use one auxiliary matching per independent class to avoid one assigned old name at each vertex. With two bans the far end of an alternating path may acquire its second ban. On a path \(x,y,z\) with edge colors \(1,0\), let \(x\) forbid \(1\) and \(z\) forbid \(0,1\). Replacing \(0\) by a new name \(2\) at \(z\), then exchanging \(1,2\) along the path from \(x\), restores the forbidden \(1\) at \(z\). Ranking the bans ensures that just such a far endpoint is still due for treatment.
+
+\begin{theorem}[Ranked independent-set sweep]\label{thm:static}
+Suppose the underlying simple graph of \(G\) has a proper \(r\)-vertex coloring, \(r\ge2\). From any proper full \(q\)-edge seed one can construct an avoiding partial coloring on the old palette \(P\) and orient the blanks so that
+\[
+          o(v)\le\abs{F(v)\cap P},\qquad I(v)\le(r-1)s.
+\]
+Consequently \(\avo(G)\le\ind(G)+rs+2s-1\), and \(\chi^1(G)\le\ind(G)+r\).
+\end{theorem}
+
+\begin{proof}
+Order the old colors. Process the independent classes in turn. For the current class \(S\) introduce its own auxiliary colors \(\alpha_1,\ldots,\alpha_s\). At each \(x\in S\) assign its forbidden old colors in increasing order to strictly increasing indices. The auxiliary colors may be abstract. For named reserves, \(\abs{F(x)}\le s\) leaves enough indices after those forbidden at \(x\) are omitted.
+
+Consider only the bipartite graph consisting of the edges incident to \(S\). Process old colors \(t\) in increasing order, and within each \(t\) process indices \(j\) in increasing order. Each \(x\in S\) that assigned \(t\) to \(j\) and still sees \(t\) starts an exchange of \(t,\alpha_j\) on its whole alternating component. Earlier auxiliaries from other classes remain fixed.
+
+At a class vertex an incidence of \(\alpha_j\) could only have been gained at a start assigned index \(j\). Thus a current start misses \(\alpha_j\). Its component is a path beginning in \(t\). An outside far endpoint loses \(t\), and hence acquires no old name. A far endpoint in \(S\) loses \(\alpha_j\) and gains \(t\), so it cannot itself be a start. Its \(\alpha_j\) came from a strictly smaller forbidden old color assigned \(j\). If it forbids \(t\), its index for \(t\) is larger than \(j\), so it will be treated later in this very color. Distinct starts are endpoints of disjoint paths by the same argument. Internal vertices retain their incident sets. This proves the induction on \((t,j)\) and removes all forbidden old incidences at \(S\). Outside old-name sets only shrink, so the exchanges preserve properness in the full graph and preserve all earlier classes' avoidance.
+
+Discard the auxiliaries, directing each discarded edge from its endpoint in the class that introduced its color. Its owner had assigned that index to a distinct old ban. Each other class sends at most \(s\) matching edges into a given vertex. This proves the oriented bounds. Now \(o+b\le s\) and \(d_{\rm blank}+b\le rs\). Lemma~\ref{lem:cleanup} gives \(rs+2s-1\) reserves, or \(r\) for \(s=1\). In the exceptional two-reserve case \(r=2\) and the graph is bipartite.
+\end{proof}
+
+There is also a direct finish with real auxiliary names. Keep auxiliaries legal at both ends. At any vertex the remaining incident edges either used its own class's distinct indices for old bans, or carry distinct outside auxiliary names it forbids. These two charges and its bans among the final \(2s-1\) names total at most \(s\). Greedy coloring with those last names completes the graph.
+
+\Needspace{6\baselineskip}
+\subsection{Realizing the exchanges by legal kicks}
+
+The preceding construction can temporarily color an edge with a name forbidden at its class endpoint. To start instead from any prescribed conflict erasure we retain its seed names as tags. A tag can be restored virtually only if the outside endpoint still has room for it. The small additional incoming allowance below pays for every failed restoration.
+
+\begin{theorem}[Legal replay]\label{thm:replay}
+Fix a proper \(q\)-seed on an \(r\)-colorable multigraph, an \(s\)-absence assignment, a disjoint named reserve \(R\), and any resolution of ownership ties at erasure. A sequence of legal old-color kicks produces
+\[
+                      I(v)+o(v)+b(v)\le rs \qquad(v\in V).
+\]
+The reserve bounds of Theorem~\ref{thm:static} follow from this state. The sequence may use preparatory kicks away from an overloaded root.
+\end{theorem}
+
+\begin{proof}
+Since a kick can move only a blank owned by its pivot, an original blank stays on its edge until its owner's class acts. At the turn of \(S\), include all real colored edges incident to \(S\). For an original blank \(x\to y\) owned by \(x\in S\), provisionally restore its old tag \(t\) if \(y\) permits it and misses it on \emph{all} real edges. Permanently set aside every failure. Omit other owners' blanks. The restored tags were forbidden, hence missing, at their owners, and all tags incident to the same vertex are distinct. The resulting virtual coloring is proper and has only permitted old incidences outside \(S\).
+
+Run the ranked sweep virtually. A virtual auxiliary or a virtual old edge forbidden at its class endpoint represents a real blank owned there. Every other virtual old edge equals its real edge. To maintain this assertion, follow one exchange path from its start. Its first \(t\)-edge was already really blank. Turning it into an auxiliary changes nothing in the real state, and its outside endpoint \(y\) misses \(t\) there. At each following auxiliary \(yx\), \(x\in S\), proceed as follows.
+\begin{itemize}
+\item If \(x\) permits \(t\), kick \(t\) through \(x\to y\). The displaced edge, if any, is exactly the next virtual \(t\)-edge, since all real colored edges at \(x\) were included. Its outside endpoint now misses \(t\).
+\item If \(x\) forbids \(t\), the auxiliary and the next \(t\)-edge, when present, both represent blanks owned by \(x\). Exchange their virtual roles. The next outside endpoint already misses \(t\) in the real state.
+\end{itemize}
+Every outside recipient originally saw \(t\) on the virtual path and permits it. At an outside vertex the virtual old-name set can only shrink during the phase. Its initial virtual set was disjoint from the names on excluded real edges, by the restoration test and real properness. Thus no newly colored edge collides with an excluded edge. The induction works path by path, including a path ending in absorption. At phase end, the only blanks owned by the class are its set-aside edges and its auxiliary matchings.
+
+Fix a head \(v\). An incoming tag forbidden at \(v\) is the tag of an original tie. These tags and the tags of the \(o_0(v)\) edges originally owned by \(v\) are distinct old bans. Their total count plus \(b(v)\) is at most \(s\).
+
+Now consider an incoming original tag \(t\) permitted at \(v\) but occupied at its owner's turn. It was absent immediately after erasure. At each phase in which \(v\) is outside, its final real old-name set is contained in its initial real set together with the tags provisionally restored there in that phase. A future incoming tag is different from every such restored tag, by seed properness. Its first appearance at a phase boundary must therefore have occurred during \(v\)'s own turn. In that turn \(v\) participates in real moves only as a pivot. Each transfer preserves its seen set and each absorption adds one name and removes one owned blank. Distinct occupied permitted tags therefore account for at most \(o_0(v)-o_{\rm final}(v)\) absorptions.
+
+Together, the number of set-aside incoming tags at \(v\), its final ownership, and its reserve bans total at most \(s\). The remaining incoming blanks come from auxiliary matchings of the other \(r-1\) classes, at most \((r-1)s\) in all. This proves the assertion, and Lemma~\ref{lem:cleanup} gives the completion.
+\end{proof}
+
+On three-colorable multigraphs, two absences thus give \(I\le6\) by legal kicks and \(\chi^2\le\ind+9\). On bipartite multigraphs the reachable cap is four. For \(s=1\) the three- and four-colorable cases give \(\ind+3\) and \(\ind+4\), respectively. A bound on underlying degeneracy \(d\) permits \(r\le d+1\) independently of edge multiplicities. For comparison, Galvin's avoiding coloring on a bipartite graph uses just \(q+2s\) names. Removing its extra matchings leaves maximum degree at most \(2s\). Pair the odd vertices within each component, orient an Euler tour and delete the added edges to obtain \(I,o\le s\) when owners are free to be chosen.
+
+Even a three-edge path can have an occupied permitted tag. Take class \(x,u\) opposite \(y,z\), with seed colors \(0,1,1\) on \(xy,uy,xz\), respectively. Let \(x,u,z\) forbid \(0,1,1\), respectively, and let \(y\) permit both. All three edges are erased. In the first class the sweep absorbs \(x\to y\) with \(1\). At the turn of \(z\), its original tag \(1\) on \(z\to x\) is now occupied at \(x\).
+
+\Needspace{7\baselineskip}
+\section{An unconditional cube-root bound}\label{sec:partition}
+
+A cut with many classes has two different uses. The crossing graph admits the independent-set sweep at cost proportional to the number of classes. Within a class the degree is smaller, so the square-root estimate is cheaper. At a given vertex an excess of internal edges raises one palette budget and a shortage raises the other, so the concentration bound must control both deviations.
+
+\begin{theorem}\label{thm:cube}
+Let \(G\) be a nonempty loopless multigraph of maximum multiplicity \(\mu\). With \(L=4+2\lceil\log_2(\Delta+1)\rceil\) and an absolute implied constant,
+\begin{equation}\label{eq:cube}
+ \avo(G)\le \Delta+O\!\left(s+\mu L+
+                         [s\Delta(s+\mu L)]^{1/3}\right).
+\end{equation}
+For simple graphs this gives
+\[
+ \avo(G)\le\Delta+O\!\left(s+[s\Delta(s+\log(\Delta+2))]^{1/3}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Independently assign each vertex uniformly to one of \(p\) classes. Conditional on the class of \(v\), its internal degree is a sum of independent indicators with weights equal to the multiplicities \(m_{vw}\). Its mean is \(d(v)/p\), its variance is at most \(\sum_w m_{vw}^2/p\le\mu\Delta/p\), and each summand has range at most \(\mu\). Put
+\begin{equation}\label{eq:partition-params}
+ u=\ceil{\sqrt{2\mu\Delta L/p}}+\ceil{2\mu L/3}.
+\end{equation}
+The two-sided Bernstein inequality bounds the conditional probability of a deviation exceeding \(u\) by \(2e^{-L}\), since \(u^2\ge2L(\mu\Delta/p+\mu u/3)\). The bound also holds without conditioning. Each bad event involves only its closed neighborhood. It depends on at most \(\Delta^2\) other events, since disjoint collections of vertex choices are independent. As \(2e^{1-L}(\Delta^2+1)\le1\), the symmetric Lov\'asz local lemma \cite{EL} gives a partition with all deviations at most \(u\).
+
+Let \(D_i,D_x\) be the degree bounds for the union of the internal graphs and for the crossing graph, respectively. For explicit integer budgets take
+\[
+ D_i=\min\{\Delta,\lfloor\Delta/p\rfloor+u\},\qquad
+ D_x=\min\{\Delta,\lfloor(1-1/p)\Delta\rfloor+u\}.
+\]
+The crossing estimate uses \(d(v)-d(v)/p+u\), so it also holds at vertices of small degree. Use disjoint named palettes for the two edge sets and restrict the bans accordingly. Vizing \cite{Vizing} supplies seeds of size at most \(D_x+\mu,D_i+\mu\). The crossing graph is \(p\)-colorable. Apply Theorem~\ref{thm:static} there and Corollary~\ref{cor:sqrt} within the parts. For \(p=1\) simply omit the crossing term. The overhead in \eqref{eq:sqrt} at degree \(D\) is at most \(4s+\sqrt{sD}\). The total palette size is therefore at most
+\begin{equation}\label{eq:cut-sum}
+     \Delta+2\mu+2u+sp+6s+\sqrt{s(\Delta/p+u)} .
+\end{equation}
+
+Set \(B=s+\mu L\), \(p=\lceil(\Delta B/s^2)^{1/3}\rceil\) and \(H=(s\Delta B)^{1/3}\). Then \(sp\le s+H\), \(\sqrt{B\Delta/p}\le H\) and \(u=O(H+\mu L)\). Also \(\sqrt{s(\Delta/p+u)}\le H+(s+u)/2\). Substitution in \eqref{eq:cut-sum} proves \eqref{eq:cube}. For \(\mu=1\), \(L^2=O(\Delta)\) implies \(L=O((s\Delta(s+L))^{1/3})\), as required.
+\end{proof}
+
+For fixed \(s,\mu\) the additive term is \(O_{s,\mu}((\Delta\log(\Delta+2))^{1/3})\). The degree and chromatic-index baselines differ by at most \(\mu\) here. Table~\ref{tab:cut} uses the integer costs before \eqref{eq:cut-sum}. At moderate degree the simpler bound can still be smaller.
+
+\begin{table}[htbp]\centering
+\caption{Palette overhead at \(s=2,\ \mu=1\). The last two columns use their indicated baselines.}\label{tab:cut}
+\begin{tabular}{rrrrrr}\toprule
+\(\Delta\)&\(L\)&\(p\)&\(u\)&Partition over \(\Delta\)&\eqref{eq:sqrt} over \(\ind\)\\\midrule
+\(10^6\)&44&226&655&\(1{,}874\)&\(1{,}422\)\\
+\(10^{12}\)&84&\(27{,}807\)&\(77{,}785\)&\(219{,}685\)&\(1{,}414{,}221\)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\lead{Two ways to restrict a palette}
+If all forbidden names lie in a fixed \(b\)-set and a simple \(\Delta\)-regular graph has a spanning bipartite subgraph with degrees \(b-2s-1\) or \(b-2s\), \(b-2s\ge1\), Galvin colors that subgraph from the \(b\) names. Each edge retains at least \(b-2s\) choices. The remainder has degree at most \(\Delta-(b-2s)+1\) and Vizing colors it with at most \(\Delta-(b-2s)+2\) fresh names, for a total of \(\Delta+2s+2\). Alternatively, if the whole palette splits into \(t\) parts such that each ban set meets each part at most once, \(\ind+5t\) names suffice. A part of size \(h\) can accommodate \(\max(0,h-5)\) old seed matchings by \cite{PW}. These capacities sum to at least \(\ind\). Arbitrary two-element ban sets can realize every pair of names, so the required \(t\) can grow with the palette.
+
+\lead{A limit on balancing degrees}
+In the incidence graph of a projective plane of prime order \(h\), give its \(n=h^2+h+1\) points signs \(x_v\in\{-1,1\}\). Every point occurs \(h+1\) times and each pair occurs on one line. Consequently
+\[
+     \sum_{\ell}\Big(\sum_{v\in\ell}x_v\Big)^2
+          =hn+\Big(\sum_v x_v\Big)^2 .
+\]
+Some line has signed sum of magnitude at least \(\sqrt h\). Whichever part receives that line vertex, its internal degree differs from \((h+1)/2\) by at least \(\sqrt h/2\). Even regular bipartite graphs thus preclude a uniform constant deviation for a two-part degree split.
+
+
+
+\Needspace{7\baselineskip}
+\section{How many colors must a repair change?}\label{sec:tree}
+
+At a singleton head let \(n_a(h)\) count incoming tails forbidding \(a\). In a fresh seed erasure \(n_a\le1\), since each such tail erases an edge of seed color \(a\). Peng and Wu \cite{PW} maintain \(n_a\le2\) while discharging roots above four. For a free color \(c\), search from the root through a tail permitting \(c\) and then to its \(c\)-mate. An arrival of label \(a\) at a head already having two \(a\)-tails can continue through either of them, since \(a\ne c\). At another continuing head at least four tails are present and at most two forbid \(c\). The root offers at least three. With one owned edge per pivot, \(b\) processed heads would offer at least \(2b\) different pivots against \(2b-1\) recorded vertices. Replaying a successful path displaces the saturated label exactly where necessary. This invariant and five reserve colors give the general singleton bound in \cite{PW}. In a fresh singleton erasure a head matched in \(c\) has no incoming edge tagged \(c\), so the first search can even discharge at cap two. A subsequent kick need not preserve this relation between a label and the original tag.
+
+A restriction on the \emph{total} set of colors changed during a repair is stronger than a restriction on any single move. We call a set \(M\subseteq P\) \emph{mutable} if edges colored outside \(M\) are fixed, while blanks and edges colored in \(M\) may be reassigned a color of \(M\) or left blank. We even allow the final owners to be chosen afresh. The next obstruction uses disjoint pools. Losing a port color forces a gain from a later pool, including when that gain is attempted on the edge toward the root.
+
+\begin{theorem}[A tree requiring \(m+1\) colors]\label{thm:names}
+For every \(s\in\{1,2\}\), \(k\ge2\) and \(m\ge1\), there is a finite simple tree with \(q=\Delta=\ind\), a proper seed and a legal state with \(F_k=1\). Every mutable set of size at most \(m\) fails even to attain undirected blank degree at most \(k+s\). In particular it fails to attain \(I\le k,\ o\le s\). From the indicated state a sequence of \(m+1\) kicks in distinct colors attains \(I\le k,\ o\le s\). For \(s=2\) the state is precisely the conflict erasure, and for \(s=1\) it follows by legal preparatory kicks.
+\end{theorem}
+
+\begin{proof}
+\emph{Gates and sites.}
+Take pairwise disjoint ordered pools \(D_0,\ldots,D_m\), each of size \(k+1\), and a further set \(T\) of size \(s\). Their union is the old palette. A gate is a vertex of degree \(q=(m+1)(k+1)+s\) forbidding \(T\). It has one ordinary neighboring \emph{site} for each slot specified below. Every site has one ordinary edge to its parent gate and may have several colored edges, called \emph{ports}, to child gates.
+
+The root is a level-zero gate with permitted holes \(H=D_0\). A gate at level \(j>0\) has a parent site \(w\) and a port of color \(c\in D_{j-1}\). If the ordinary edge from \(w\) to its parent gate has a color in the target state, denote it by \(e_w\). Choose \(H\) to be the first \(k\) names in \(D_j\) after excluding \(e_w\) when it exists. Use one ordinary slot for every name other than \(c\) at a nonroot gate, and one for every name at the root. A slot \(a\in H\) is a blank directed into the gate, a slot in \(T\) is a blank directed out of it, and each other slot has its own color. Every nonroot ordinary site forbids the port color \(c\). For \(s=2\) an incoming site also forbids its own slot \(a\). At the root incoming sites forbid their slot for either \(s\), and the other sites forbid nothing.
+
+For each ordinary site \(w\) of a level-\(j\) gate, and each \(j\le\ell<m\), install a port of color \(b\) to a fresh gate of level \(\ell+1\) for every \(b\in D_\ell\) permitted at \(w\), excluding \(e_w\) if present. All children are distinct. The levels increase strictly down a branch, giving a finite tree. The additional leaf edges required for singleton preparation are specified below. The only edge at a nonroot gate that could ever take its port color is the port itself.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,
+ gate/.style={rectangle,rounded corners=2pt,draw=slate,fill=slate!9,minimum width=1.02cm,minimum height=.48cm},
+ site/.style={circle,draw=jade,fill=jade!10,inner sep=2.9pt},
+ blank/.style={dashed,thick,slate,-{Stealth[length=2mm]}},
+ port/.style={line width=1pt,rust}, every node/.style={font=\small}]
+\node[gate] (a) at (0,0) {\(g_j\)};
+\node[site] (w) at (2.0,0) {\(w\)};
+\node[gate] (b) at (4.4,0) {\(g_{j+1}\)};
+\node[site] (v) at (6.45,0) {\(v\)};
+\node[gate] (c) at (8.8,0) {\(g_{j+2}\)};
+\node[gate] (sk) at (4.4,-1.1) {\(g_{\ell+1}\)};
+\draw[blank] (w)--(a);
+\draw[port] (w)--node[above] {\(b\in D_j\)} (b);
+\draw[blank] (v)--(b);
+\draw[port] (v)--node[above] {\(b'\in D_{j+1}\)} (c);
+\draw[port] (w) -- node[midway,below left,inner sep=1pt] {\(\ell>j\)} (sk);
+\end{tikzpicture}
+\caption{Part of the tree in Theorem~\ref{thm:names}. Boxes are gates and circles are sites. A kick through \(w\) colors its dashed blank and displaces the solid \(b\)-port. Ports to later levels protect the edge toward the parent as well.}\label{fig:gates}
+\end{figure}
+
+\lead{Realizing the state}
+For \(s=2\), use each slot color on its ordinary edge and its indicated color on every port. At an incoming site the slot is forbidden and hence was excluded from the site's ports. The seed is proper and erases to exactly the indicated blanks.
+
+For \(s=1\), a nonroot incoming site \(w\) already forbids the parent gate's port color \(c\), so its ordinary slot \(a\in H\) cannot also be forbidden there. At a nonterminal gate \(w\) has an \(a\)-port to a child gate \(z\). In the seed transpose \(a,c\) on that port and on the ordinary filler of target color \(c\) at \(z\). This filler exists because \(c\) is from an earlier pool, distinct from \(a\), and outside the holes and \(T\) at \(z\). Its site forbids \(a\). In the seed erasure the port is blank at \(w\) and the filler is blank at its own site. Kick \(a\) onto the port through \(w\), moving the blank to its ordinary slot \(a\). Then fill the filler with \(c\). Its site permits \(c\) and excludes that color from its other ports. At a terminal incoming site use one private unbanned leaf instead of an \(a\)-port and child gate. The leaf edge starts in \(c\), is erased at \(w\), and receives \(a\) in the same transfer. No filler is needed there. At root sites the slot ban already erases the correct edge.
+
+These transpositions are compatible. Each gate's seed star is a permutation of \(P\). At a preparing site the ordinary edge starts in \(a\) and the preparing edge in \(c\), and no other edge there duplicates either. At a compensating filler site its forbidden name occurs only on the filler. All preparation transfers may be performed before any filler absorptions. Each uses its own still-colored ordinary \(a\)-edge, and the only competing \(a\) at its receiving gate was erased on the filler. The displaced \(c\) at that gate remains absent until the filler absorption. Thus the moves produce the prescribed state. The proper seed and the gate degrees show \(q=\Delta=\ind\). The root has \(k+1\) incoming blanks, the other gates have \(k\), and sites have incoming load at most one.
+
+\lead{Forcing the ports}
+In a successful reassignment the root must increase its colored degree. A nonroot gate initially has exactly \(k+s\) blanks. It must retain its initial colored degree, so losing its port color forces a gain from its original set \(H\) of permitted holes. If \(\abs M\le m\), at least one pool \(D_t\) misses \(M\). For \(t=0\) the root has no possible gain. For \(t>0\) every level-\(t\) port must keep its color, because its gate cannot replace a lost color with any name of \(D_t\).
+
+Descend in the indices. If all level-\((j+1)\) ports are forced, a level-\(j\) gate cannot gain any \(b\in H\). At an ordinary site permitting \(b\), its ordinary edge has no target color \(b\), so a different \(b\)-port to level \(j+1\) was installed there. The same holds at the parent site if the proposed gain is on the gate's parent port. Indeed \(b\ne c\), the site belongs to an earlier gate, and the definition of \(H\) excluded its ordinary edge's color \(e_w\). Either proposed gain would duplicate a forced \(b\). This forces the level-\(j\) port when \(j>0\), and precludes a root gain at \(j=0\). Only the undirected degree constraint was used.
+
+\lead{An escape in \(m+1\) kicks}
+At the active gate choose one of its original incoming ordinary sites and a hole \(b\) different from the site's slot. At a nonroot gate the port color belongs to the previous pool, so \(k\ge2\) ensures a permitted choice. Before level \(m\), the site's \(b\)-edge leads exactly one level deeper. Kick along it. The new gate's downward sites have not yet been touched. At level \(m\) the possible preparation leaf uses only the site's own slot color. The chosen \(b\) absorbs. The root excess is discharged using one name from each pool.
+\end{proof}
+
+The singleton states here may have many copies of a label at a head. In particular the construction at cap four need not obey the multiplicity invariant of \cite{PW}.
+
+\begin{table}[htbp]\centering
+\caption{Fixed-color tree certificates. Pools are successive intervals starting at zero. The last column counts preparatory kicks in a full edge-by-edge replay. A dash denotes a row evaluated on repeated subtree types.}\label{tab:tree}
+\begin{tabular}{rrrrrrlr}\toprule
+\(s\)&\(k\)&\(m\)&\(q\)&Vertices&Size-\(m\) sets&Escape colors&Prep.\\\midrule
+1&2&1&7&170&7&\(1,4\)&36\\
+1&3&2&13&\(37{,}502\)&78&\(1,5,9\)&\(7{,}200\)\\
+1&3&3&17&\(5{,}309{,}778\)&680&\(1,5,9,13\)&---\\
+2&6&1&16&\(1{,}697\)&16&\(1,8\)&0\\
+2&6&3&30&\(237{,}552{,}661\)&\(4{,}060\)&\(1,8,15,22\)&---\\\bottomrule
+\end{tabular}
+\end{table}
+
+For Table~\ref{tab:tree} there is a separate feasibility test that uses no forced-port induction. For a fixed support \(M\), root the tree and record the feasible choices (blank or a color of \(M\)) on each editable parent edge. At a vertex, combine child choices with pairwise disjoint nonblank colors and enforce its bans. A parent choice is admissible if it avoids the used colors and the number of blank children plus a possible blank parent is at most \(k+s\). A fixed colored edge separates the two subproblems. A separated component away from the root can retain its original coloring. The root uses the same recurrence without a parent. Identical rooted types have identical tables and can be counted with their multiplicities. Supports missing \(D_0\) fail immediately at the root. The recurrence handles the remaining supports and accepts the displayed escape support.
+
+\begin{theorem}[Distance with Kempe switches]\label{thm:distance}
+For \(s\in\{1,2\}\), \(k\ge2\) and \(\ell\ge1\), a finite simple tree has an optimal \(q=\Delta=k+1\) seed whose erasure needs exactly \(\ell\) kicks to reach \(I\le k\), even with arbitrarily many legal global Kempe switches interleaved.
+\end{theorem}
+
+\begin{proof}
+Take the ball of radius \(2\ell\) about a root in the \((k+1)\)-regular tree. Even levels are heads and odd levels are sites. Give each internal vertex all \(q\) incident seed colors, extending from the root down. Each site chooses one incident edge and forbids its seed color. Direct the resulting blank to its chosen head. Make all root sites point to the root. At each other internal head let \(\delta\in\{0,1\}\) count the contribution from its parent site, and choose \(k-\delta\) child sites to point to it. Each unchosen site points to one of its child heads. Internal heads now have load \(k\) away from the root and the root has \(k+1\). All heads with spare capacity are at distance \(2\ell\).
+
+Each site has degree \(q\) and only \(q-1\) permitted colors. Its one blank cannot be absorbed, and there is one site on every edge. A Kempe switch exchanges colors on a maximal alternating component and preserves the blanks and owners. Every kick therefore moves one unit between heads at distance two. Form a graph on heads by joining the two heads of every transfer actually performed, in any order. Each of its components conserves total load. The root component must contain an initially underfull head to finish at cap \(k\). The distance to any such head requires at least \(\ell\) transfer edges.
+
+Conversely, at the active internal head some child site points to it, since \(k\ge2\). Choose a missing color different from that site's ban. The overloaded head has at least \(k+1\) missing colors, and the site's matching edge in the chosen color leads to a child head. Kick and proceed strictly downwards. At depth \(2\ell\) the transferred unit fits. This takes \(\ell\) kicks.
+\end{proof}
+
+
+
+\Needspace{7\baselineskip}
+\section{Obstructions to more restricted repairs}\label{sec:other}
+
+\Needspace{6\baselineskip}
+\subsection{Two bans and a frozen matching}
+
+Two absences can defeat a label count at a single head. Even without a label constraint, keeping the same helper color along a chain can force an immediate reversal.
+
+\lead{Two saturated labels}
+At a head \(h\) give \(m\) incoming tails label \(a\) and \(m\) different incoming tails label \(b\), with disjoint supports. Give each tail a private second ban and use that private color on its seed edge to \(h\). At another pivot \(p\) forbid \(a,b\), color \(ph\) with a new helper \(c\), and give \(p\) an incident edge of seed color \(a\) to a root. After erasure, kick \(c\) through \(p\) from the root. Both label counts at \(h\) rise from \(m\) to \(m+1\). Removing any one original tail leaves one count above \(m\). The \(2m\) tails are necessary for these disjoint supports. Even before a transfer, distinct seed colors can accompany a common second ban on arbitrarily many incoming tails.
+
+\lead{A forward-chain tree}
+Use \(P=\{0,\ldots,k\}\), \(k\ge2\). At the root put one edge of seed color \(a\) to each \(p_a\) forbidding \(a\). At \(p_a\) grow a new head on every color \(c\ne a\). At that head attach a leaf of seed color \(b\) and bans \(\{b,c\}\) for every \(b\ne c\). Other bans are empty. In the erasure only the root exceeds \(k\). Any first kick sends color \(c\) to a head already at cap, where every original incoming tail forbids \(c\). The sole possible return in that color reverses the arrival. In contrast a color outside \(\{b,c\}\) absorbs immediately at a leaf, so two kicks suffice.
+
+\lead{All initial colors can point inward}
+There are bipartite examples with any nonnegative old slack \(g=q-\Delta\), an overloaded root, and a set \(S\) of full heads such that every initial legal choice at every head in \(S\) transfers within \(S\). Here is a construction for \(k>s\). Take \(\abs S=k+g+2\), put \(n_h=k+\mathbf1_{h=r}\) and give each head a disjoint interval \(A_h\) of \(n_h+g\) names in a palette of size \(q=\sum_h\abs{A_h}\). At \(h\) attach \(n_h\) tails, indexed from zero, with distinct seed colors from the beginning of \(A_h\). At tail \(j\) forbid that name and its next \(s-1\) cyclic successors. For each permitted name at position \(i\) in \(A_h\), put an edge of that color from tail \(j\) to head \(j+i\bmod(\abs S-1)\) in a fixed ordering of \(S\setminus\{h\}\). For each color the destinations are distinct. At a fixed tail they are distinct as well, since \(\abs{A_h}\le\abs S-1\). Dropping \(i\) from the shift gives a parallel-edge version when at least two names are sent to the same head. Fill the unused colors outside \(A_h\) at \(h\) with private leaves. All heads permit every color.
+
+The seed is proper, a head has degree \(q-g\), and all other degrees are at most \(q-g\). Bipartiteness gives \(\ind=\Delta\). Its erasure leaves exactly \(A_h\) missing at \(h\), so each initial choice has the asserted destination. After an actual transfer in color \(c\), however, the new head's original tails all miss and permit \(c\) because their colors and bans belong to a different interval. One further kick absorbs. For \((s,k)=(1,3),(2,6)\) at \(g=0\), the construction closes \(36,203\) choices, respectively. For \((s,k)=(2,4)\) and \(g=6,8,12\) it closes \(397,575,1027\) choices. These counts equal \(\sum_h n_h(n_h+g-s)\). A tree version postpones the absorption for any prescribed number of full layers. At a child head reached in color \(c\), plant \(k\) original incoming slots, keep \(c\) on the parent edge, and give each incoming tail a fresh child head for every permitted original hole and also for \(c\) if permitted. Fill other colors at the head with leaves. Choose the old palette large enough to supply the slots and the prescribed slack. Each forward step inside these layers reaches a head at cap even if it reuses the arriving color. The distance theorem gives a lower bound that also allows preparation elsewhere.
+
+\begin{proposition}[Walks in frozen data]\label{prop:frozen}
+From an overloaded root, allow a walk to use any originally permitted missing color at its current head, or the matching color that brought it there. It may follow an originally incoming blank through a tail permitting the chosen color to its \emph{original} mate, or absorb if that mate is absent. If \(k\ge s\), \(k+g\ge2s\) and \(o\le s\), such a walk absorbs or reaches a head whose original load was below \(k\).
+\end{proposition}
+
+\begin{proof}
+If the walk cannot terminate, let \(S\) be the reached heads and \(D_h\) the union of \(A_h\) and the colors by which \(h\) is reachable. Counting offers over reachable head--color pairs uses only choices that occur in some walk. A pair (tail, color) occurs on at most \(s\) original blanks. Its destination and color determine the pair by the matching property. Every destination color was originally present there, hence belongs to \(D_h\setminus A_h\). We obtain
+\[
+ \sum_{h\in S} I(h)(\abs{D_h}-s)
+       \ \le\ s\sum_{h\in S}(\abs{D_h}-\abs{A_h}).
+\]
+The difference of the two sides is the sum of
+\((I(h)-s)(\abs{D_h}-\abs{A_h})+I(h)(\abs{A_h}-s)\).
+By \eqref{eq:free}, \(\abs{A_h}\ge g+I(h)-s\ge s\), with strict inequality at the root. The difference is positive, a contradiction.
+\end{proof}
+
+An original edge used in such a walk can already have changed color or ownership when needed again. The next examples admit frozen single-color walks of lengths three and six for which the third and fourth steps, respectively, are illegal on replay.
+
+\Needspace{6\baselineskip}
+\subsection{A two-color obstruction with bounded label multiplicities}
+
+The gates of Theorem~\ref{thm:names} may have many incoming tails with the same label. To keep multiplicity at most \(k-1\) we use odd sets instead. A matching covering an odd set must leave it on a boundary edge. Protecting all but one such edge forces a port to retain its color even after a second color is made available.
+
+\begin{proposition}\label{prop:odd}
+For \(k=2,3\), there are simple graphs with \(q=\ind=\Delta\) and reachable singleton states with just one overloaded root, \(I(r)=k+1\), and incoming label multiplicities at most \(k-1\). Every pair of mutable old colors fails to achieve \(I\le k,\ o\le1\), even with arbitrary final owners. Three kicks with three colors suffice. One legal Kempe switch followed by kicks in only one color always fails on these states.
+\end{proposition}
+
+\begin{proof}
+We describe the odd-set certificates and their realization. Every block vertex below already has blank degree \(k+1\). A successful final state must retain at least its initial colored degree.
+
+\emph{A secondary block.} To protect a port of color \(b\) against possible partner colors \(B\), take a directed blank cycle on an odd set \(Z\). A matching of color \(b\) covers all vertices except \(z_0\), which the port covers. Put \(k-1\) more incoming \(b\)-tails at each vertex of \(Z\). Every other boundary edge has an endpoint forbidding \(b\). Give each \(z\) an incidence or a ban in every color of \(B\), using edges to \(b\)-forbidding leaves when necessary. When \(b\) and a partner are mutable, no vertex of \(Z\) can gain an incidence in the partner. Consequently every vertex must retain \(b\), and parity forces the port. We use five vertices with matching chords \(z_1z_3,z_2z_4\) for simple graphs, or three vertices with a parallel \(z_1z_2\) for a shorter block.
+
+\emph{Primary blocks and the root.}
+Let \(C\) be a set of \(k+1\) free permitted colors at \(r\). Take \(k+1\) incoming tails with distinct labels in \(C\) and one outgoing root blank. The root forbids one name outside \(C\). All remaining names outside \(C\) occur at \(r\) on secondary ports protected against \(C\). For every blank neighbor \(u\) and each \(c\in C\) permitted at \(u\), put a primary odd cycle \(Y=(y_i)\) beyond the port \(uy_0\) of color \(c\). A \(c\)-matching covers \(Y-\{y_0\}\). Its directed cycle blanks and \(k-1\) incoming private \(c\)-tails per vertex again give blank degree \(k+1\).
+
+Give \(y_i\) distinct labels \(f_i\) outside \(C\) and permitted holes \(H_i=\{f_{i-1}\}\cup T_i\), subscripts cyclic, with disjoint fresh sets \(T_i\) of size \(k-1\). These sets of holes are pairwise disjoint. At \(y_i\) put each old name outside \(H_i\cup\{f_i,c\}\) on an individual edge. If that name is in another hole set, use a secondary port protected against \(c\), with its near block endpoint forbidding \(c\). For the others use \(c\)-forbidding leaves. At \(u\) protect every \(b\in H_0\) against all partners in \(C\) by secondary ports. At each private \(c\)-tail into \(y_i\), protect each \(b\in H_i\) against \(c\) by a secondary port.
+
+For mutable \(b,c\), a vertex \(y_i\) could gain \(b\) only if \(b\in H_i\), and only on its blanks or its \(c\)-edge. Across its cycle edges or internal \(c\)-chord, the opposite vertex either forbids \(b\) or holds it on a distinct protected port, because its own holes are disjoint from \(H_i\). The ports at \(u\) and at the private tails give the same conclusion on the other edges. Thus all of \(Y\) must retain \(c\). Every boundary edge except \(uy_0\) has an endpoint forbidding \(c\), so odd parity forces \(uy_0\). A gain at the root requires a color in \(C\), and a mutable root filler is forced whenever partnered with such a color. Every blank neighbor that permits a free \(c\) already needs \(c\) on its primary port. A pair disjoint from \(C\) permits no gain. This prevents the required improvement of the root's blank degree \(k+2\).
+
+\emph{Realizing the certificates from a seed.}
+Ordinary cycle blanks start in their owners' distinct labels. To prepare a private incoming tail labeled \(a\) at a block vertex, put a distinct preparation name \(d\) on its intended blank and its forbidden \(a\) on a private edge. After erasure kick \(d\) onto the private edge. At a primary private tail use the \(k-1\) colors of \(T_i\) for these preparations. When its preparing edge is itself a secondary \(d\)-port, start the port in \(a=c\) and the partner-\(a\) edge at \(z_0\) in \(d\), erased at its \(d\)-forbidding leaf. Put \(d\) on the port by the kick, then absorb the leaf blank with \(a\). In a secondary block where \(z_0\) must forbid \(c\) and its successor sees \(c\), start the outgoing cycle edge of \(z_0\) in a spare color, put \(c\) on a private edge to a \(b\)-forbidding leaf, and move the spare color there by a kick. Other secondary cycle labels, spare and preparation names are distinct locally and chosen outside the port and partner names. They may be reused in different secondary blocks. Each preparatory transfer has its own original matching edge, and the paired absorption uses its newly freed color.
+
+For specificity, the simple instances use the first \(k+1\) integers starting at zero for \(C\), the next five for \(f_i\), the next \(5(k-1)\) in consecutive intervals for \(T_i\), and the next name for the root ban. The outgoing root neighbor has the following name as its ban. The old palette sizes are \(31,38\) for \(k=2,3\), respectively. Secondary blocks take the first five locally available interior names for cycle labels, overriding the first by \(c\) if that label is prescribed. Use the following \(k-1\) available colors for private-tail preparations and the last available color for a spare. Here the available names exclude the port color, its partners, the prescribed label and any seed substitute on the port. This gives enough distinct names at every star. The root has degree \(q\) and the proper seed proves optimality. On every cycle vertex the \(k-1\) equal private labels differ from its predecessor's label. The root labels are distinct, and the remaining sites have at most one incoming blank. The resulting simple instances have \(10{,}145\) and \(44{,}966\) vertices, with all \(465\) and \(703\) pairs certified. A three-vertex block at \(k=2\) gives a parallel-edge instance on \(2{,}687\) vertices and \(300\) pairs. The construction also admits positive slack \(g\). Enlarge \(C\) to \(k+1+g\) and each \(T_i\) to \(k-1+g\), keep just \(k+1\) incoming root tails, and use only \(k-1\) of each \(T_i\) for preparation. Extra unused interior names can be included among the root fillers. The root has degree \(q-g\), as do the primary vertices, and the secondary stars fit within this degree by taking sufficiently many filler names. For example, \(k=3,g=2\) with triangular blocks gives \(q=40\), \(30{,}702\) vertices and \(780\) protected pairs.
+
+To escape, kick \(c\) through a root tail \(u\) to \(y_0\), then a preparation color \(b\) through a private \(c\)-tail to its secondary port vertex \(z_0\). The preparation color of a private \(b\)-tail there transfers the excess to a private leaf. These are three distinct colors. For the last assertion, let a preliminary switch use \(a,b\), with all subsequent kicks using \(c\). If \(c\in\{a,b\}\), the pair certificate applies. Otherwise the switch changes neither the \(c\)-matching nor any blank, owner or ban, so precisely the original \(c\)-kick sequences remain possible. Each is already excluded.
+\end{proof}
+
+In these instances switching a secondary \(b\)-port to a spare color missing at both ends before the root kick permits a two-kick escape in \emph{different} colors. The graphs themselves have \(\chi^s=\Delta+2s\) for every \(s\). Indeed, if every block has maximum degree at most \(d_0\) and \(\Delta\ge2d_0-1\), lists of size \(\Delta\) suffice. Traverse the block-cut tree. In each new block first color all edges at its attachment vertex. Any parallel edges share only colors already accounted for at that vertex. The remaining edges have at most \(2d_0-2\) incident competitors in the block and no previously colored edges in other blocks at their ends. Here \(d_0=3\). Apply this observation to the endpoint-deleted lists and use the general lower bound.
+
+
+
+\Needspace{6\baselineskip}
+\subsection{Centered fans and Kempe endpoints}
+
+A Kempe exchange on a maximal two-color path preserves the colors seen at each internal vertex. Its legality is decided by permission for the new color at both endpoints. An alternating cycle, including a parallel two-cycle, is always switchable. The next construction places a forbidden color exactly where a proposed path must end. We describe the fans explicitly to specify which switches are obstructed.
+
+\begin{proposition}\label{prop:fans}
+For \(C\ge2\) and \(t\ge0\) there are finite simple trees with a legal partial coloring on \(\Delta+C\) names, one blank, and at most one ban per vertex, with the following property. After at most \(t\) arbitrary preliminary legal maximal Kempe switches, any sequence of fan rotations centered at the left end of the blank fails to complete it. Every critical exchange between a missing root color and a repeated fan color is blocked at an endpoint. A sequence of shifts with changing centers completes the same tree.
+\end{proposition}
+
+\begin{proof}
+Put \(\Delta=3C+4\), use \(P=\{0,\ldots,4C+3\}\), and join two unbanned roots by the blank. Each root has \(\Delta-1\) colored children. The left and right roots miss, respectively,
+\[
+       A=\{0,\ldots,C\},\quad B=\{C+1,\ldots,2C+1\}.
+\]
+Let \(S=\{C+1,\ldots,3C+3\}\), of size \(2C+3\). Grow both wings to \(D\ge t+3\) full edge levels. At each nonleaf vertex with entering color \(d\) and prescribed raw missing set, place all remaining colors other than \(d\) on its child edges. Roots have no entering color.
+
+The following cyclic rule specifies the holes at a child entered on color \(b\). At a root, give the child the next \(C\) colors after \(b\) in the ordered ring of outgoing colors. At a nonroot parent with entering color \(d\), the child forbids \(d\), and its raw holes are \(d\) together with the next \(C-1\) colors after \(b\) in that ring. Root children have no ban. Colors are in numerical order with these exceptions. At the left root put \(S\) first and, for its \(S\)-children, take successors within \(S\) alone. At the right root and at the left root's \(S\)-children put the colors outside \(S\) first, in numerical order. A leaf inherits its ban and has just its parent edge. Each colored incidence described here is legal, and internal vertices have the specified degree.
+
+A centered fan rotation moves an incident color into the current blank when its other endpoint permits and misses that color, moving the blank to the vacated site. The initially reachable sites are the right root and the \(S\)-children. Indeed \(B\) starts the process, and every reached \(S\)-child offers the next \(C\) names of the cyclic \(S\)-order. Each color of \(S\) occurs in at least two such missing sets. Centered rotations only permute these colors and the blank among these sites. Every site keeps all its downward \(A\)-edges and can have missing colors only in \(S\).
+
+Fix a site \(v\) and \(a\in A\), and follow its \(a\)-edge to \(z\). For every \(b\in S\), either \(z\) forbids \(b\) or its \(b\)-edge leads to a child forbidding \(a\). To see this, the non-\(S\) outgoing names at \(v\) start with \(A\) and include \(C\) further names. The successor holes after \(a\) therefore lie outside \(S\). The only possible exception among the holes of \(z\) is the entering color of \(v\), which \(z\) forbids. This certificate blocks the alternating path from the center on \(b\) through \(v\), or from a site missing \(b\) down its \(a\)-edge. The center misses exactly \(A\). Direct completion and all stated critical switches are thus blocked.
+
+It remains to protect the certificate from the preliminary switches. In one colored wing consider the highest vertex \(x\) of a nonempty alternating component. If only one branch leaves \(x\), the other color is missing at \(x\). If it is permitted there, it is present at the child or forbidden there, since every prescribed successor hole at that child came from a color already incident to \(x\). A further edge on the branch leads to a grandchild forbidding the first color. If two branches leave \(x\), the two children cannot both miss each other's branch color. Each cyclic successor window has length at most \(C\) on a ring longer than \(2C\), and in the exceptional left-root ordering an \(S\)-child has no successor hole outside \(S\). Thus at least one branch continues to a grandchild forbidding the first color. Both arguments need only the next two intact generations. If the first \(d\) levels agree with the initial coloring, a legal switch therefore leaves the first \(d-1\) levels intact. Induction preserves the first \(D-t\ge3\) levels, enough for the centered obstruction.
+
+Finally, on any tree with one blank \(hx\), at most \(s\) bans per vertex and a palette of size \(\Delta+C\), the end \(h\) has at least \(C+1\) raw missing colors. If \(C\ge2s\), one is permitted at both ends. Shift it onto \(hx\), taking it from the matching edge \(xy\) at \(x\) if necessary. The new blank is \(xy\) with \(x\) as the next center. This nonbacktracking path must end on a finite tree, and its last shift fills the blank.
+\end{proof}
+
+For example, \(C=3,D=4\) blocks \(36\) initial root-color pairs. After one centered rotation there are \(144\) critical pairs over all first choices and no legal switch. Changing centers takes five moves including the final fill. There is a related distinction for closure under boundary edges whose colors are legally missing somewhere in the growing vertex set. On the tested wings this closure from the two roots reaches the entire tree. Attaching to every vertex a leaf in the same new color preserves the closure and excludes all the new leaves, since the new name is present everywhere in the old tree.
+
+For arbitrary edge lists, a proposed exchange can already fail internally. For \(C\ge0\), put \(d=C+2\) and put disjoint sets \(A,B\), each of size \(d-1\), on the arms at the two ends of a blank central edge of a double star. Its list is \(A\cup B\). Give each arm a list of size \(d+C\) consisting of its current color and private names. Every exchange between \(a\in A\) and \(b\in B\), and every centered fan rotation into such an arm, fails membership on the arm. Moving one arm to a private color supplies a completion. With one omission per edge and \(C\ge1\) one can instead extend each \(a\)-arm by a \(b\)-edge and then an \(a\)-edge for each \(b\in B\), with the reversed construction at the other end. Omit \(a\) on the middle edge and a different color of \(A\) on the two outer \(a\)-edges. The maximal \(a,b,a\) path then fails only in its interior. A changing-center shift still fills a tree when each edge omits at most \(r\le C\) names, since at least \(C+1\) names are missing at the near end of the blank.
+
+\Needspace{12\baselineskip}
+\section{Finite verification}\label{sec:verification}
+
+The general theorems are proved above. The companion programs enumerate the clique orbits, solve the tree recurrence with the relaxed degree cap, and check the odd-set parity certificates for each pair of names. On the fan trees they trace the alternating paths, test the two-generation obstruction and complete the coloring by shifts.
+
+Both sweeps test all \(2{,}401\) assignments of at most two of three specified names on the labeled \(K_{2,2}\). All three names are old in the static seed. The live seed is optimal with two old names, leaving the third in reserve. A further \(384\) static and \(192\) live multipartite instances include parallel edges, reserve bans and varied tie choices. The static tests encounter \(193\) later-rank endpoints and \(182\) forbidden auxiliary edges. The live tests set aside \(116\) occupied permitted tags and replay \(2{,}239\) transfers and \(665\) absorptions. A separate search on an optimal \(K_4\) seed visits \(1{,}116\) assignment--state pairs for \(256\) singleton-or-empty assignments and discharges all \(28\) overloaded root--state pairs at cap two. The programs check both ends of every completed edge, test \(4{,}800\) incidence profiles in the live count, and evaluate Table~\ref{tab:cut} by integer arithmetic.
+
+\Needspace{7\baselineskip}
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, formulated the problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{9}
+
+\bibitem{BKW}
+Oleg V. Borodin, Alexandr V. Kostochka and Douglas R. Woodall,
+\href{https://doi.org/10.1006/jctb.1997.1780}{List edge and list total colourings of multigraphs},
+\emph{J. Combin. Theory Ser. B} \textbf{71} (1997), no.~2, 184--204.
+
+\bibitem{CH}
+Amanda Chetwynd and Roland H\"aggkvist,
+\href{https://doi.org/10.1017/S0963548300001899}{An improvement of Hind's upper bound on the total chromatic number},
+\emph{Combin. Probab. Comput.} \textbf{5} (1996), no.~2, 99--104.
+
+\bibitem{EL}
+Paul Erd\H{o}s and L\'aszl\'o Lov\'asz,
+Problems and results on 3-chromatic hypergraphs and some related questions,
+in \emph{Infinite and Finite Sets} (Keszthely, 1973), Colloq. Math. Soc. J\'anos Bolyai \textbf{10}, North-Holland, Amsterdam, 1975, 609--627.
+
+\bibitem{Galvin}
+Fred Galvin, \href{https://doi.org/10.1006/jctb.1995.1011}{The list chromatic index of a bipartite multigraph},
+\emph{J. Combin. Theory Ser. B} \textbf{63} (1995), no.~1, 153--158.
+
+\bibitem{Hind}
+Hugh R. Hind, \href{https://doi.org/10.1016/0012-365X(94)90162-7}{Recent developments in total colouring},
+\emph{Discrete Math.} \textbf{125} (1994), nos.~1--3, 211--218.
+
+\bibitem{MR}
+Michael Molloy and Bruce Reed, Near-optimal list colorings,
+\emph{Random Structures Algorithms} \textbf{17} (2000), nos.~3--4, 376--402.
+
+\bibitem{PW}
+Qian Peng and Peiwei Wu, \emph{One-color transport for edge and total coloring of multigraphs},
+Zenodo preprint, 2026. \href{https://doi.org/10.5281/zenodo.24981298}{doi:10.5281/zenodo.24981298}.
+
+\bibitem{Schauz}
+Uwe Schauz, \href{https://doi.org/10.1016/j.ejor.2016.04.056}{The tournament scheduling problem with absences},
+\emph{European J. Oper. Res.} \textbf{254} (2016), no.~3, 746--754.
+\href{https://arxiv.org/abs/1509.00488}{arXiv:1509.00488}.
+
+\bibitem{Vizing}
+Vadim G. Vizing, On an estimate of the chromatic class of a \(p\)-graph,
+\emph{Diskret. Analiz} \textbf{3} (1964), 25--30 (in Russian).
+\end{thebibliography}
+\end{document}
+
